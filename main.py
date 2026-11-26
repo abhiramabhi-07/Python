@@ -1,13 +1,13 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException,Request
 from fastapi.responses import JSONResponse,PlainTextResponse
+from starlette.exceptions import HTTPException as starletteHTTPException
 
 app = FastAPI()
 
-@app.get("/")
+@app.get("/", response_class=PlainTextResponse)
 def Home():
-    return {
-        "Welcome, You are at Home Page!"
-            }
+    return "Welcome, You are at Home Page!"
+        
 
 @app.get("/intro")
 def intro():
@@ -34,4 +34,16 @@ def player():
         "balls" : 53,
         "Tag" : "Absolute player"
     }
+
+@app.exception_handler(starletteHTTPException)
+async def httpexception(request:Request, exc:starletteHTTPException):
+    return JSONResponse(
+        status_code = exc.status_code,
+        content={
+            "status" : exc.status_code,
+            "message": "Given Endpoint is not found, try another !"
+        },
+    )
+
+    
 
